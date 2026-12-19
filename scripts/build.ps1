@@ -13,6 +13,7 @@ if ($LASTEXITCODE -ne 0) { throw "PyInstaller falhou" }
 
 if (-not $SemAutoteste) {
   & (Join-Path $PSScriptRoot "autoteste.ps1")
+  & (Join-Path $PSScriptRoot "teste-abertura.ps1")
 }
 
 $zip = "dist\Baixador-$versao-windows-x64.zip"

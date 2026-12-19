@@ -45,3 +45,6 @@ exe = EXE(
     upx=False,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="Baixador", upx=False)
+
+# Ao lado do Baixador.exe (não em _internal): o .NET lê a configuração do processo de <exe>.config.
+shutil.copy2(raiz / "assets" / "Baixador.exe.config", Path(DISTPATH) / "Baixador" / "Baixador.exe.config")
