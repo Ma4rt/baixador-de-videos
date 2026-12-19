@@ -15,10 +15,12 @@ function Invoke-Autoteste([string]$url) {
   $argumentos = @("--self-test", "`"$saida`"")
   if ($url) { $argumentos += "`"$url`"" }
   if ($Fonte) {
-    $p = Start-Process -FilePath $py -ArgumentList (@("run.py") + $argumentos) -WorkingDirectory $raiz -Wait -PassThru -NoNewWindow
+    $p = Start-Process -FilePath $py -ArgumentList (@("run.py") + $argumentos) -WorkingDirectory $raiz -PassThru -NoNewWindow
   } else {
-    $p = Start-Process -FilePath (Join-Path $raiz "dist\Baixador\Baixador.exe") -ArgumentList $argumentos -WorkingDirectory $raiz -Wait -PassThru
+    $p = Start-Process -FilePath (Join-Path $raiz "dist\Baixador\Baixador.exe") -ArgumentList $argumentos -WorkingDirectory $raiz -PassThru
   }
+  # Um download travado não pode segurar o build para sempre
+  if (-not $p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; throw "O autoteste passou de 10 minutos" }
   if (-not (Test-Path $saida)) { throw "O autoteste não gerou resultado (código $($p.ExitCode))" }
   Get-Content $saida -Raw -Encoding utf8 | ConvertFrom-Json
 }

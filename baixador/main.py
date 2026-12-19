@@ -42,6 +42,23 @@ def autoteste(saida: str, url: str = VIDEO_TESTE) -> int:
     return 0 if resultado["ok"] else 1
 
 
+def autoteste_dotnet(saida: str) -> int:
+    """Carrega o .NET (pythonnet) e as DLLs do WebView2 como a janela faz, mas sem abrir janela.
+
+    Pega o erro "Failed to resolve Python.Runtime.Loader.Initialize", que acontece quando o .NET recusa
+    as DLLs marcadas como baixadas da internet.
+    """
+    resultado: dict = {"versao": __version__}
+    try:
+        from webview.platforms import winforms  # noqa: F401  (importar já carrega pythonnet e o WebView2)
+        resultado["ok"] = True
+    except Exception as e:
+        resultado["ok"] = False
+        resultado["erro"] = f"{type(e).__name__}: {e}"
+    Path(saida).write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
+    return 0 if resultado["ok"] else 1
+
+
 class Ponte:
     """Envia eventos para a janela, no máximo ~6 por segundo por download (mudanças de estado vão na hora)."""
 
@@ -76,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) >= 2 and argv[0] == "--self-test":
         return autoteste(argv[1], *argv[2:3])
+    if len(argv) >= 2 and argv[0] == "--self-test-dotnet":
+        return autoteste_dotnet(argv[1])
 
     import webview
 
