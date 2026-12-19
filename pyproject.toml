@@ -1,0 +1,19 @@
+[project]
+name = "baixador"
+version = "1.0.0"
+description = "App de desktop para baixar vídeos e áudios (yt-dlp + ffmpeg + Deno)"
+requires-python = ">=3.12"
+dependencies = [
+  "yt-dlp[default]",
+  "pywebview>=6",
+  "imageio-ffmpeg",
+  "deno",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pyinstaller"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["rede: downloads de verdade, precisam de internet"]
+addopts = "-m 'not rede'"

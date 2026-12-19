@@ -1,0 +1,63 @@
+# Toda segunda-feira: instala o yt-dlp mais novo e roda os testes e o autoteste.
+# - Se falhar, abre uma issue (os sites mudam e o yt-dlp precisa acompanhar).
+# - Se passar e houver yt-dlp mais novo que o de requirements.txt, abre uma issue lembrando de lançar versão nova.
+name: Verificação semanal
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependências com o yt-dlp mais novo
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -U "yt-dlp[default]" yt-dlp-ejs
+      - name: Versões
+        id: versoes
+        shell: pwsh
+        run: |
+          $nova = python -c "import yt_dlp.version as v; print(v.__version__)"
+          $fixa = (Select-String -Path requirements.txt -Pattern '^yt-dlp\[default\]==(.+)$').Matches[0].Groups[1].Value
+          "nova=$nova" >> $env:GITHUB_OUTPUT
+          "fixa=$fixa" >> $env:GITHUB_OUTPUT
+          Write-Host "yt-dlp instalado $nova, fixado em requirements.txt $fixa"
+      - name: Testes
+        run: python -m pytest
+      - name: Autoteste
+        run: powershell -ExecutionPolicy Bypass -File scripts\autoteste.ps1 -Fonte
+      - name: Issue de falha
+        if: failure() && github.event_name == 'schedule'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $titulo = "Verificação semanal falhou com yt-dlp ${{ steps.versoes.outputs.nova }}"
+          $abertas = gh issue list --state open --search "`"$titulo`" in:title" --json number --jq length
+          if ($abertas -eq "0") {
+            gh issue create --title $titulo --body "Os testes ou o autoteste falharam: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+      - name: Issue de versão nova do yt-dlp
+        if: success() && github.event_name == 'schedule' && steps.versoes.outputs.nova != steps.versoes.outputs.fixa
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $titulo = "yt-dlp ${{ steps.versoes.outputs.nova }} passou nos testes: lançar versão nova"
+          $abertas = gh issue list --state open --search "`"$titulo`" in:title" --json number --jq length
+          if ($abertas -eq "0") {
+            gh issue create --title $titulo --body "Troque yt-dlp[default]==${{ steps.versoes.outputs.fixa }} por ${{ steps.versoes.outputs.nova }} em requirements.txt (e yt-dlp-ejs, se mudou), aumente a versão em baixador/__init__.py, pyproject.toml e assets/versao.txt e crie a tag. Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }

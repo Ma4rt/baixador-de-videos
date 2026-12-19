@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'">
+  <title>Baixador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+      </span>
+      <div>
+        <h1>Baixador</h1>
+        <p class="sub">Vídeos e áudios de YouTube, Instagram, TikTok e mais de mil sites</p>
+      </div>
+    </div>
+    <span class="versao" id="versao"></span>
+  </header>
+
+  <div class="aviso-atualizacao" id="atualizacao" hidden>
+    <span>Nova versão disponível: <strong id="atualizacao-versao"></strong>. Ela traz correções para os sites que mudaram.</span>
+    <button type="button" class="botao secundario pequeno" id="atualizacao-link">Baixar atualização</button>
+  </div>
+
+  <main>
+    <section class="cartao" aria-labelledby="titulo-link">
+      <form id="form-link" novalidate>
+        <label for="url" id="titulo-link" class="rotulo">Link do vídeo</label>
+        <div class="linha-link">
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="https://www.youtube.com/watch?v=..." aria-describedby="dica-link">
+          <button type="button" class="botao secundario" id="colar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v15h14V5h-2"/></svg>
+            Colar
+          </button>
+          <button type="submit" class="botao" id="buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            Buscar
+          </button>
+        </div>
+        <p class="dica" id="dica-link">Copie o endereço do vídeo no navegador ou no app e clique em Colar.</p>
+      </form>
+
+      <p class="erro" id="erro" role="alert" hidden></p>
+      <p class="carregando" id="carregando" role="status" hidden><span class="giro" aria-hidden="true"></span> Buscando informações do vídeo...</p>
+
+      <div class="previa" id="previa" hidden>
+        <div class="previa-topo">
+          <img id="miniatura" alt="" referrerpolicy="no-referrer">
+          <div class="previa-texto">
+            <p class="previa-titulo" id="previa-titulo"></p>
+            <p class="previa-meta" id="previa-meta"></p>
+          </div>
+        </div>
+        <fieldset class="opcoes">
+          <legend class="rotulo">Formato</legend>
+          <div class="escolhas" role="radiogroup">
+            <label class="escolha"><input type="radio" name="tipo" value="video" checked>
+              <span><strong>Vídeo</strong><small>MP4, com som</small></span></label>
+            <label class="escolha"><input type="radio" name="tipo" value="audio">
+              <span><strong>Só o áudio</strong><small>MP3, 192 kbps</small></span></label>
+          </div>
+        </fieldset>
+        <div class="campo-qualidade" id="campo-qualidade">
+          <label for="qualidade" class="rotulo">Qualidade</label>
+          <select id="qualidade"></select>
+        </div>
+        <button type="button" class="botao grande" id="baixar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+          Baixar
+        </button>
+      </div>
+    </section>
+
+    <section class="destino" aria-label="Pasta de destino">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Salvando em <strong id="pasta"></strong></span>
+      <button type="button" class="link" id="trocar-pasta">Alterar</button>
+      <button type="button" class="link" id="abrir-pasta">Abrir pasta</button>
+    </section>
+
+    <section aria-labelledby="titulo-lista" id="secao-lista" hidden>
+      <h2 id="titulo-lista">Downloads</h2>
+      <ul class="lista" id="lista"></ul>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    Baixe só o que você pode: seus vídeos, conteúdos de licença livre ou com autorização de quem publicou.
+  </footer>
+
+  <template id="modelo-item">
+    <li class="item">
+      <div class="item-topo">
+        <span class="item-icone" aria-hidden="true"></span>
+        <div class="item-texto">
+          <p class="item-titulo"></p>
+          <p class="item-estado" aria-live="polite"></p>
+        </div>
+        <div class="item-acoes"></div>
+      </div>
+      <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

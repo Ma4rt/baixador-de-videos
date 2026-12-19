@@ -1,0 +1,47 @@
+# Ao enviar uma tag v* (ex.: v1.0.1): testa, gera o zip, roda o autoteste do executável e cria um
+# RASCUNHO de release com o zip. Nada fica público até alguém clicar em "Publish release".
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependências
+        run: python -m pip install -r requirements.txt
+      - name: Testes
+        run: python -m pytest
+      - name: Versão confere com a tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $v = python -c "import baixador; print(baixador.__version__)"
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "A tag ${{ github.ref_name }} não bate com a versão $v de baixador/__init__.py" }
+      - name: Executável, autoteste e zip
+        run: powershell -ExecutionPolicy Bypass -File scripts\build.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Baixador-windows-x64
+          path: dist/Baixador-*-windows-x64.zip
+          retention-days: 14
+      - name: Rascunho de release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = (Get-Item dist\Baixador-*-windows-x64.zip).FullName
+          gh release create "${{ github.ref_name }}" $zip --draft --title "Baixador ${{ github.ref_name }}" --generate-notes
